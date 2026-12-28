@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="980" viewBox="0 0 1500 980" role="img" aria-labelledby="title desc">
+  <title id="title">Wisdome per-eye fisheye resolution budget</title>
+  <desc id="desc">The 7,680 pixel fisheye diameter and rim circumference, plus the six-projector per-eye pixel budget and estimated blend-overlap allowance.</desc>
+  <defs>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #172033; }
+      .title { font-size: 34px; font-weight: 700; }
+      .subtitle { font-size: 17px; fill: #4b5563; }
+      .heading { font-size: 21px; font-weight: 700; }
+      .body { font-size: 16px; }
+      .small { font-size: 14px; fill: #4b5563; }
+      .number { font-size: 25px; font-weight: 700; }
+      .formula { font-size: 18px; font-weight: 600; }
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+    <pattern id="blendHatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f3b44a"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#9a5c00" stroke-width="3"/>
+    </pattern>
+  </defs>
+
+  <rect width="1500" height="980" fill="#f4f7fb"/>
+  <text x="54" y="58" class="title">Wisdome per-eye fisheye resolution budget</text>
+  <text x="55" y="91" class="subtitle">Based on six 4,096 x 2,160 projector channels per eye and the published ~6,800 x 6,800 unique blended image.</text>
+
+  <rect x="45" y="125" width="650" height="535" rx="18" fill="#ffffff" stroke="#d7dee8" stroke-width="2"/>
+  <text x="75" y="166" class="heading">Fisheye and outer rim</text>
+  <text x="75" y="194" class="small">One eye; full 180-degree equidistant fisheye</text>
+
+  <circle cx="360" cy="415" r="190" fill="#e7f2ff" stroke="#1864ab" stroke-width="5"/>
+  <path d="M 170 415 A 190 190 0 0 1 550 415" fill="none" stroke="#50a3e6" stroke-width="10" stroke-dasharray="3 7"/>
+  <line x1="170" y1="415" x2="550" y2="415" stroke="#334155" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <rect x="284" y="396" width="152" height="38" rx="8" fill="#ffffff" opacity="0.95"/>
+  <text x="360" y="422" text-anchor="middle" class="body" font-weight="700">D = 7,680 px</text>
+  <text x="360" y="285" text-anchor="middle" class="body" font-weight="700">360-degree rim circumference</text>
+  <line x1="465" y1="305" x2="500" y2="265" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="360" y="473" text-anchor="middle" class="small">The full fisheye edge maps to the dome rim;</text>
+  <text x="360" y="495" text-anchor="middle" class="small">the 165-degree dome does not crop this edge.</text>
+
+  <rect x="87" y="540" width="565" height="89" rx="12" fill="#eef5fc"/>
+  <text x="110" y="574" class="number">24,127 px</text>
+  <text x="275" y="574" class="body">around the outer edge per eye</text>
+  <text x="110" y="606" class="body">= 67.0 rim pixels per degree of azimuth</text>
+
+  <rect x="720" y="125" width="735" height="535" rx="18" fill="#ffffff" stroke="#d7dee8" stroke-width="2"/>
+  <text x="750" y="166" class="heading">Projector pixels and blending</text>
+  <text x="750" y="194" class="small">Per eye; each 8,192-wide nDisplay viewport is 4,096 pixels wide per eye</text>
+
+  <text x="750" y="244" class="body">Raw projector samples</text>
+  <text x="1415" y="244" text-anchor="end" class="body" font-weight="700">53,084,160</text>
+  <text x="750" y="270" class="small">6 x (4,096 x 2,160)</text>
+  <rect x="750" y="289" width="636" height="33" rx="6" fill="#2f855a"/>
+  <rect x="1304" y="289" width="82" height="33" rx="0" fill="url(#blendHatch)"/>
+  <text x="750" y="350" class="body" fill="#20603f">Unique-display equivalent</text>
+  <text x="1415" y="350" text-anchor="end" class="body" font-weight="700">46,240,000 (~87.1%)</text>
+  <text x="750" y="377" class="body" fill="#8a5200">Overlap / blend-equivalent samples</text>
+  <text x="1415" y="377" text-anchor="end" class="body" font-weight="700">6,844,160 (~12.9%)</text>
+
+  <line x1="750" y1="402" x2="1415" y2="402" stroke="#d7dee8" stroke-width="2"/>
+  <text x="750" y="437" class="heading">Equal-share average for one projector</text>
+  <text x="750" y="469" class="body">Input: 4,096 x 2,160 = 8,847,360 samples</text>
+  <rect x="750" y="489" width="665" height="37" rx="6" fill="#2f855a"/>
+  <rect x="1329" y="489" width="86" height="37" fill="url(#blendHatch)"/>
+  <text x="750" y="558" class="body" fill="#20603f">Outside-blend unique equivalent: 7,706,667 px</text>
+  <text x="750" y="586" class="body" fill="#8a5200">Blend-overlap equivalent: 1,140,693 px</text>
+  <text x="750" y="620" class="small">Average only; actual P1-P6 values differ and need calibration masks.</text>
+
+  <rect x="45" y="690" width="1410" height="230" rx="18" fill="#ffffff" stroke="#d7dee8" stroke-width="2"/>
+  <text x="75" y="735" class="heading">Resolution calculation</text>
+  <text x="80" y="781" class="formula">Target circular area = 6,800 x 6,800 = 46,240,000 unique pixels</text>
+  <text x="80" y="818" class="formula">D = sqrt(4 x 46,240,000 / pi) = 7,673 px, rounded to 7,680 px per eye</text>
+  <text x="80" y="855" class="formula">Rim C = pi x 7,680 = 24,127 px; stereo side-by-side = 15,360 x 7,680</text>
+  <text x="80" y="891" class="small">The nDisplay file contains viewport sizes and screen geometry, but not Barco warp or edge-blend masks.</text>
+  <text x="80" y="911" class="small">Therefore the total overlap is estimable; exact width/pixel count of each individual blend seam is not.</text>
+</svg>
