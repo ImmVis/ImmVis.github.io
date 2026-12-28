@@ -1,24 +1,153 @@
 ---
 id: "blender_for_dome"
 name: "Blender for Dome"
-description: "How to render fisheye and equirectangular images for the Dome."
-image: "dino64samples4k.png"
+description: "How to render fisheye images for the dome, including a Wisdome omnidirectional stereo camera."
+image: "./dino64samples4k.png"
 homepage: ""
 people: [ "tobpe83" ]
-spaces: ["wisdome"]
+spaces: [ "wisdome" ]
 initiatives: [ "visc", "wisdome" ]
 funding: []
 ---
 
 # About
-To make videos and images suitable for the Dome, you need to render in the fisheye format or equiretangular format. Both of these are possible with Blender's Cycles renderer. 
-
-
-
+To make videos and images suitable for the Dome, you need to render in the fisheye format or equirectangular format. Both of these are possible with Blender's Cycles renderer.
 
 # Rendering forward stereo
-Set the resolution to a 1:1 aspect ratio under Output Properties. Usually 4096x4096 or 8192x9192. Under output properties enable Stereoscopy. You probably don't want to use the default of 4096 Samples and Denoise. 1024 Samples without denoising usually gives a good result and renders a lot faster. If you want to render a pre-split video use the Individual setting for output. For images and non-split videos enable Stereo 3d and then Side-by-Side (even when rendering a still image you need to Render Animation for the image to save properly).
+Set the resolution to a 1:1 aspect ratio under Output Properties. Usually 4096x4096 or 8192x8192. Under output properties enable Stereoscopy. You probably don't want to use the default of 4096 Samples and Denoise. 1024 Samples without denoising usually gives a good result and renders a lot faster. If you want to render a pre-split video use the Individual setting for output. For images and non-split videos enable Stereo 3d and then Side-by-Side (even when rendering a still image you need to Render Animation for the image to save properly).
 
-Select the Camera in the scene. Under Camera Properties change Type to Panoramic and Panorama type to Fisheye Equidistant. Under Camera Properties you can change the Stereo Mode, if you use Off-Axis projection, then 7.4m is the Convergence Distance best suited for the Dome. Also consider how the pitch of the camera will place objects in the Dome. Rotating the camera 153 degrees upwards around the camera's X-axis will align the 3D world's horizon with the Dome's horizon. 
-# Omnidirectional Stereo.
-For Omnidirectional Stereo you want to render in Equirectangular format. Change the aspect ratio to 2:1. Under Camera Properties set Panaorama Type to Equirectangular. Enable Spherical Stereo. Rotate the camera so that it's pointing towards the object that you want in the center of the final image. 
+Select the Camera in the scene. Under Camera Properties change Type to Panoramic and Panorama type to Fisheye Equidistant. Under Camera Properties you can change the Stereo Mode, if you use Off-Axis projection, then 7.4m is the Convergence Distance best suited for the Dome. Also consider how the pitch of the camera will place objects in the Dome. Rotating the camera 153 degrees upwards around the camera's X-axis will align the 3D world's horizon with the Dome's horizon.
+
+# Omnidirectional stereo: Wisdome ODS camera
+
+This section uses the custom Wisdome camera, not Blender's ordinary tilted
+fisheye camera. It produces a 180° equidistant fisheye for each eye while
+keeping the omnidirectional stereo axis aligned with scene up.
+
+![Stereo test scene](/content/guides/blender_for_dome/Wisdome_ODS_Test_SBS_Preview_Frames/frame_0090.png)
+
+## Files
+
+- [Camera add-on](/content/guides/blender_for_dome/Wisdome_ODS_Camera_Addon.zip)
+- [Camera library](/content/guides/blender_for_dome/Wisdome_ODS_Camera.blend), for appending without the add-on
+- [Template scene with corrected preview UVs](/content/guides/blender_for_dome/Wisdome_ODS_Template_UV_Corrected.blend)
+- [Animated 4K test scene](/content/guides/blender_for_dome/Wisdome_ODS_Animated_Test_4096.blend)
+- [Animated preview video](/content/guides/blender_for_dome/Wisdome_ODS_Test_SBS_Preview.mkv)
+
+The template and camera are built for Blender 5.1 with Cycles and Open Shading
+Language (OSL). CPU rendering was tested. Do not assume a GPU supports this
+custom OSL camera: a CUDA test on this machine produced black frames.
+
+### GPU rendering with OptiX
+
+Blender supports custom cameras on the GPU only with the **OptiX** backend,
+which requires a compatible NVIDIA GPU. CUDA, HIP, Metal and oneAPI do not
+support this custom camera. To try OptiX:
+
+1. Open **Edit > Preferences > System**.
+2. Under **Cycles Render Devices**, select **OptiX** and enable your GPU.
+3. In **Render Properties**, select **Cycles** and **GPU Compute**.
+4. Render a small stereo test and inspect both eyes before starting a long
+   render. OptiX has not yet been verified with this camera.
+
+If OptiX is unavailable or the render is black, use **CPU** instead. OSL
+material shading and custom OSL cameras are independent; keep **Open Shading
+Language** enabled if the scene's materials require it.
+See Blender's [custom-camera limitations](https://docs.blender.org/manual/en/latest/render/cycles/osl/camera.html#limitations).
+
+![Blender Render Properties showing Cycles, CPU, Open Shading Language and render samples](/content/guides/blender_for_dome/Wisdome_Blender_Render_Settings.png)
+
+In the screenshot, select **Render Properties** (the camera icon), set
+**Render Engine** to **Cycles** and **Device** to **CPU**, and enable **Open
+Shading Language**. Set **Sampling > Render > Max Samples** for your test;
+the illustrated 32 samples and denoising are a starting point, not a final
+quality guarantee.
+
+## Install the camera
+
+1. In Blender, open **Edit > Preferences > Add-ons** or **Get Extensions**.
+   Choose **Install from Disk** and select `Wisdome_ODS_Camera_Addon.zip`.
+2. Enable **Wisdome ODS Camera** if it is not enabled.
+3. In the 3D View, use **Add > Camera > Wisdome ODS Camera**, or press F3 and
+   search for **Wisdome ODS Camera**.
+4. Select the new camera and make it the scene camera with **Ctrl+Numpad 0**,
+   or choose it in **Scene Properties > Camera**.
+5. Position the viewer where needed. In the supplied scene the viewer is
+   1.6 m above the floor, forward is -Y, and the floor is level.
+
+Alternatively, use **File > Append**, open `Wisdome_ODS_Camera.blend`, enter
+its **Object** folder, and append **Wisdome ODS Camera**. The embedded OSL
+shader travels with the camera. Enable Cycles **Open Shading Language** in
+Render Properties. Use a Blender build with Cycles OSL support.
+
+## Orientation and stereo
+
+The preset has a 180° fisheye, a world-up stereo pole, 65 mm eye separation,
+7.4 m off-axis convergence and a 60°–75° pole-merge fade. Its framing matches a
+27° forward-tilted dome; forward is near the bottom of the circular image.
+The custom camera's object rotation represents the stereo rig, not a normal
+fisheye view direction. Check both eyes after changing the rig transform.
+The template's dome wireframe has a 7.4 m radius and a 27° forward tilt.
+
+For stereo comfort, preview both eyes and avoid unnecessarily close objects.
+Near objects have stronger disparity. The red/cyan preview is a diagnostic,
+not a substitute for testing on the dome's actual stereo projection.
+
+## Resolution and frame rate
+
+Set **Output Properties > Resolution X and Y** to the same value **per eye**,
+with scale 100%. A full-width side-by-side image is twice that width.
+
+![Blender Output Properties showing per-eye resolution, stereoscopy and individual views](/content/guides/blender_for_dome/Wisdome_Blender_Output_Settings.png)
+
+In **Output Properties**, set the per-eye **Resolution X/Y** and **Frame
+Rate**, enable **Stereoscopy**, and choose **Views Format > Individual** for
+separate eye files. The template screenshot shows 24 fps; change it to the
+rate required for your output.
+
+| Purpose | Per eye | Full SBS | Frame rate |
+|---|---:|---:|---:|
+| Fast layout preview | 512–1024 square | 1024–2048 wide | scene rate |
+| 4K test | 4096 × 4096 | 8192 × 4096 | 30 fps test |
+| Approximate useful dome resolution | 6800 × 6800 | 13600 × 6800 | 60 fps stereo |
+| Higher-resolution master | 7680 × 7680 | 15360 × 7680 | 60 fps stereo |
+| Published upper input size | 8092 × 8092 | 16184 × 8092 | 60 fps stereo |
+
+Wisdome publishes roughly 6800 × 6800 unique pixels after projection overlap,
+and accepts 4096–8092 square 180° fisheyes. Thus 6800 is a sensible
+efficiency-oriented starting point; 7680 provides sampling headroom, not a
+guarantee of additional projector detail. As a rough area-budget estimate,
+equating the circular fisheye area to 6800² gives a diameter of
+`sqrt(4 × 6800² / π) ≈ 7673` pixels, rounded to 7680. This assumes uniformly
+useful sampling; real projector warps and overlaps are not uniform. See the
+[resolution sketch](/content/guides/blender_for_dome/Wisdome_Resolution_Budget.svg). Check the venue's current delivery
+specification before choosing 8092 or 8192. The venue lists **60 or 120 fps**
+for stereoscopic delivery; the 30 fps test is not a claim of delivery
+compliance. Its specified delivery is an 8-bit PNG/JPG sequence **per eye**,
+not a single SBS movie.
+
+## Samples and rendering
+
+In **Render Properties > Sampling**, choose Cycles samples based on a test
+render; there is no universally optimal sample count:
+
+- **4–8 samples with denoising:** quick composition or motion tests.
+- **32–64 samples with denoising:** starting point for evaluating detail.
+- **256–1024 samples without denoising:** a starting range for final-quality
+  comparisons where render time permits.
+
+Compare both eyes and several animation frames, especially dark areas, thin
+lines and moving textures. Denoising can smear detail or flicker; more samples
+do not guarantee a clean result. A 7K–8K stereo animation can take substantial
+time and storage, particularly with CPU OSL.
+
+1. Set **Render Engine** to **Cycles** and enable **Open Shading Language**.
+2. Under **Output Properties**, enable **Stereoscopy**.
+3. Choose PNG, RGB, 8-bit. For dome delivery select **Individual** views and
+   render separate `_L` and `_R` sequences. For a diagnostic, choose
+   **Stereo 3D > Side-by-Side** without squeezing.
+4. Choose the frame range, frame rate and output folder, then use
+   **Render > Render Animation**. Check the first left and right files before
+   committing to a long render.
+
+Source: [Wisdome specifications](https://immvis.appvis.se/spaces/wisdome/).
