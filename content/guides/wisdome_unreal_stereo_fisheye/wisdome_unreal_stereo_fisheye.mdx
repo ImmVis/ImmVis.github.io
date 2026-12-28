@@ -1,0 +1,317 @@
+---
+id: "wisdome_unreal_stereo_fisheye"
+name: "Wisdome ODS: Unreal Engine"
+description: "Render stereo fisheye images for Wisdome using a beta Unreal Engine Movie Render Queue plugin."
+image: "./Docs/Images/Unreal_SBS_Preview.png"
+people: []
+spaces: [ "wisdome" ]
+funding: []
+---
+
+# Wisdome ODS: Unreal Engine guide
+
+This beta plugin captures a pair of 180° equidistant fisheyes with
+world-up omnidirectional stereo. It is a customized copy of Unreal's
+experimental Panoramic Capture plugin, tested with **Unreal 5.8 on Windows**.
+It includes a placeable camera and a Movie Render Queue (MRQ) render pass.
+It is not the stitcher described in the
+[Immersive Visualization guide](https://immvis.appvis.se/guides/unreal_engine_fisheye_rendering/);
+this plugin writes fisheye images directly.
+
+![Color stereo test scene](/content/guides/wisdome_unreal_stereo_fisheye/Docs/Images/Unreal_SBS_Preview.png)
+
+## Files
+
+- [Unreal 5.8 MRQ plugin ZIP](/content/guides/wisdome_unreal_stereo_fisheye/WisdomeODS_Unreal58_MRQ_Plugin.zip)
+- [Anaglyph diagnostic](/content/guides/wisdome_unreal_stereo_fisheye/Docs/Images/Unreal_Anaglyph_Preview.png)
+- [Blender guide](/guides/blender_for_dome/)
+
+The ZIP contains the plugin, not a sample project. Place the camera in your
+own project. The preview above is from a separate test scene.
+
+The plugin includes Epic's Panoramic Capture code and content; use and distribute
+it in accordance with the applicable Unreal Engine license.
+
+## Install
+
+1. Close Unreal. Extract the ZIP so the target project contains
+   `Plugins/PanoramicCapture/PanoramicCapture.uplugin`.
+2. The package uses the same plugin name as Epic's built-in Panoramic Capture.
+   The project-local copy overrides it. If the project already has a local
+   `PanoramicCapture` folder, back it up and resolve the conflict rather than
+   overwriting someone else's changes.
+3. Open the project in Unreal 5.8. Enable **Wisdome ODS Capture** in
+   **Edit > Plugins** if needed, and restart when prompted. The package
+   enables Movie Render Queue as a dependency and includes Win64 editor
+   binaries and source.
+
+   ![Wisdome ODS Capture entry in the Unreal Plugins window](/content/guides/wisdome_unreal_stereo_fisheye/Docs/Images/Unreal_Plugin_Enable.png)
+
+   In **Edit > Plugins**, find this entry and check the box on its left.
+   The box is unchecked in the screenshot.
+
+This is an editor/`UnrealEditor -game` capture plugin, not a packaged-game
+runtime plugin. Other Unreal versions and platforms have not been tested.
+
+## Render with Movie Render Queue
+
+1. In your existing level, add a **Wisdome ODS Camera** actor. Place it at
+   the viewer's position and rotate its yaw toward the desired forward
+   direction. Keep its pitch and roll at zero.
+
+   ![Unreal toolbar Add menu showing a search for the Wisdome ODS Camera](/content/guides/wisdome_unreal_stereo_fisheye/Docs/Images/Unreal_Camera_Search.png)
+
+   In the editor toolbar, open the **Add** menu (the cube with a plus),
+   search for `wisdome`, and select **Wisdome ODS Camera**.
+
+2. Create or open a **Level Sequence**. Add the camera to the sequence and
+   add a **Camera Cuts** track that selects it. Animate the camera or scene
+   as needed. The usual Cine Camera viewport is a perspective preview, not
+   the final fisheye.
+3. Open **Window > Cinematics > Movie Render Queue**. Click **+ Add** and
+   choose the Level Sequence. Click its job row in the queue.
+4. In the job details on the **right**, find **Movie Render Pipeline >
+   Configuration**. Select **Preset**, not **Basic** or **Graph**. If you
+   saw the **Deferred / Path Traced** buttons, those belong to Basic mode:
+   do not enable Path Traced. Recheck output settings after switching modes.
+
+   ![Movie Render Pipeline configuration showing Preset selected](/content/guides/wisdome_unreal_stereo_fisheye/Docs/Images/Unreal_MRQ_Preset_Mode.png)
+
+   **Preset** is highlighted in blue. The asset field underneath may say
+   **None**; you do not need to choose a saved preset.
+
+5. In the queue on the **left**, find the selected job's **Configuration**
+   column. Click **Unsaved Config** (or the preset name) to open the
+   configuration window.
+
+   ![Movie Render Queue job row with Unsaved Config in the Configuration column](/content/guides/wisdome_unreal_stereo_fisheye/Docs/Images/Unreal_MRQ_Configuration_Link.png)
+
+   Click the underlined **Unsaved Config** text, not the arrow beside it.
+
+6. At the top of that window click **+ Setting**. Under the **Rendering**
+   heading in the menu, select **Wisdome Stereo Fisheye**.
+7. In the list on the left of the configuration window, find **Rendering >
+   Deferred Rendering**. Click the switch beside that row to turn it off,
+   or select the row and press **Delete**. Do not select **Path Tracer**.
+   The Wisdome pass must remain enabled.
+8. If it is not already in the list, use **+ Setting > Exports > .png
+   Sequence [8bit]**. In the left-hand list select **Output**, then use
+   its settings on the right to choose an output folder and set the
+   resolution to **1024 × 512** for a first test. This is side-by-side:
+   the left eye is on the left and the right eye is on the right.
+
+   ![Movie Render Queue configuration with Wisdome Stereo Fisheye and Output selected](/content/guides/wisdome_unreal_stereo_fisheye/Docs/Images/Unreal_MRQ_Output_Settings.png)
+
+   The screenshot shows where to find **Output Resolution**, but its
+   **4096 × 4096** values must be changed: use **1024 × 512** for a test,
+   or **8192 × 4096** for 4096 × 4096 per eye. Consider unchecking
+   **Override Existing Output** to protect earlier renders.
+
+   **If the render closes almost immediately:** an invalid resolution can
+   cause the `Wisdome MRQ requires...` error in the Output Log. Check that
+   the width is twice the height and the height is an even number from 512
+   to 8192. For example, 4096 × 4096 is invalid; 8192 × 4096 is valid.
+   Other unsupported settings can produce the same error.
+
+9. In the same configuration window, check these settings. Select each
+   setting in the left-hand list to see its options on the right:
+
+   - **Settings > Anti-aliasing**: set **Spatial Sample Count** and
+     **Temporal Sample Count** to **1**. If Anti-aliasing is not listed,
+     its default is one of each; you can add it via **+ Setting > Settings
+     > Anti-aliasing** to check.
+   - **Settings > High Resolution**: if present and enabled, set **Tile
+     Count** to **1**, or turn off the setting. Do not add it just for this
+     render.
+   - **Settings > Camera**: if present, turn off **Render All Cameras**.
+     Set **Overscan Percentage Override** to **0** with its override box
+     checked, or leave the override off and ensure the Wisdome camera
+     component's **Camera Options > Overscan** is **0**. If Camera is not
+     listed, add it with **+ Setting > Settings > Camera** to check.
+   - Under **Exports**, use **.png Sequence [8bit]** and disable or remove
+     **.exr Sequence [16bit]** if present.
+
+   Also check any per-shot overrides. Then click **Accept** and choose
+   **Render (Local)** in Movie Render Queue.
+10. Inspect both fisheyes and several animation frames before a long render.
+   For a 4096 × 4096 image per eye, set output to **8192 × 4096**. Encode
+   the resulting PNG sequence separately if a video is needed.
+
+If **Wisdome Stereo Fisheye** is missing from **+ Setting**, check
+**Edit > Plugins** for **Wisdome ODS Capture**, enable it and restart Unreal.
+The custom pass is not available in Basic or Graph mode.
+
+The pass uses a 65 mm eye separation, 7.4 m off-axis convergence and gradual
+world-up pole merging from 60° to 75°. The fisheye is pitched 63° above the
+level capture frame. These values are currently fixed.
+
+**Beta limitations:** the renderer captures 8-bit final-color tiles, not the
+full MRQ deferred-rendering pipeline. HDR/EXR, MRQ spatial and temporal
+supersampling, motion blur, overscan and high-resolution tiling are not
+supported. Bloom, film grain, screen-space reflections, vignette and lens
+flares are disabled for the capture to reduce tile artifacts. Other
+view-dependent effects, clouds, shadows and simulations may still show seams
+or flicker. Use manual exposure and test your scene. Only a short animated
+test and a single 4096-per-eye frame have been verified; long jobs and other
+projects and computers need further testing.
+
+The output is one side-by-side PNG per frame, with opaque fisheyes and a
+transparent exterior. It is not automatically encoded, split into separate
+eyes, or prepared for C-Slice.
+
+## Optional legacy console capture
+
+The older console path remains available, but does not use MRQ or
+automatically select a Sequencer camera. The following instructions apply to
+that legacy path only.
+
+### Prepare a scene
+
+1. Set the player view to the camera or pawn you want to capture. The plugin
+   reads the **player controller's current viewpoint**, not automatically
+   the active Sequencer camera. For a camera actor, set it as the player's
+   view target in your level setup.
+2. Keep the capture view **level** and orient its yaw toward your intended
+   forward direction. In the example, forward is world -Y and the viewpoint
+   is 160 cm above the floor.
+3. Add an unbound Post Process Volume. Use manual exposure and disable bloom,
+   vignette and other view-dependent effects that produce tile seams. Match
+   exposure to your lighting. Test reflections, temporal effects and
+   particles; every tile must describe the same scene state.
+## Your first console capture
+
+The console is a text box inside the running Unreal scene, not Windows
+PowerShell. Start with this low-resolution test:
+
+1. In the Unreal Editor, click **Play** and click inside the game viewport so
+   it receives keyboard input. Keep the desired player view active.
+2. Press the console key. The example project configures both **Tilde** and
+   **Section (§)**; the physical key depends on your keyboard layout. A
+   console input line should appear over the game viewport.
+3. Type the following and press **Enter**:
+
+   ```text
+   SP.WisdomePreset 512 30
+   ```
+
+4. Open the console again if it closed. Type the following and press **Enter**:
+
+   ```text
+   SP.PanoramicScreenshot
+   ```
+
+5. Leave Play running until the capture finishes. The timestamped output
+   folder described below should contain `Frames.txt` when the capture
+   completes, and its `FinalColor` folder should contain a 1024 × 512 SBS
+   image. Do not start another capture or stop Play while it is still rendering.
+
+If the console does not open, check **Edit > Project Settings > Engine >
+Input > Console > Console Keys**. Add or select a suitable key if necessary.
+If a command is unrecognized, check that this project's Panoramic Capture
+plugin is enabled and Unreal was restarted after enabling it. Check the Output
+Log and Message Log for errors, including a previous capture still running or
+instanced stereo being enabled.
+
+For a two-frame motion test, use `SP.PanoramicMovie 2` instead of
+`SP.PanoramicScreenshot` after applying the preset. Enter each command
+separately. The preset's first number is the square size **per eye**, and the
+second is the movie frame rate.
+
+The preset sets a 65 mm eye separation, 7.4 m off-axis convergence, and
+60°–75° world-up pole fade. The fisheye points 63° above the level capture
+frame, matching the example's 27° forward dome tilt. This framing is currently
+fixed in the plugin; changing the player's pitch is not an equivalent control.
+
+## Render a movie
+
+With the desired view active during Play:
+
+```text
+SP.WisdomePreset 4096 30
+SP.PanoramicMovie 180
+```
+
+This captures 180 frames: six seconds at 30 fps. Use
+`SP.WisdomePreset 6800 60` followed by `SP.PanoramicMovie 360` for a
+six-second 60 fps production-sized test. The preset accepts even eye sizes
+from 512 to 8192 and frame rates from 1 to 240. Higher sizes require
+considerably more RAM, VRAM, disk space and time; 6800 and 8192 have **not**
+been validated in this prototype.
+
+For a movie, the plugin advances game time at the selected fixed frame rate
+and pauses the world while collecting the tiles for each frame. It restores
+the prior global fixed-step setting after capture. Use deterministic
+simulation and verify animation, particles and level sequences in a short
+render first: external clocks, asynchronous systems and view-dependent
+effects may not be deterministic. This legacy console capture does not use
+Movie Render Queue or automatically configure Sequencer.
+
+By default output is under
+`Saved/StereoPanorama/<timestamp>/FinalColor/`:
+
+- `Frame_00000_FisheyeSBS.png`: full-color left/right fisheyes side by side,
+  with a transparent exterior.
+- `Frame_00000_FisheyeAnaglyph.png`: grayscale red/cyan diagnostic; colored
+  scene content is converted to luminance to reduce color rivalry.
+- `Frame_00000_FinalColor.png`: the top/bottom stereo equirectangular atlas.
+
+The fisheyes and equirectangular image use the same scene captures; the scene
+is not rendered a second time for the equirectangular file. Atlas construction
+is parallelized across image rows. The Unreal log reports atlas construction,
+equirectangular output and fisheye output times separately; results depend on
+the scene and hardware.
+
+The frame counter is zero-based. `Frames.txt` records the simulation time and
+capture duration; check it and the Unreal log for errors. The frame rate is
+not embedded in a PNG sequence: specify it when encoding.
+
+On a cold cache, a preview showed clouds missing from the first captured frame.
+Volumetric clouds, lighting and shadows can also vary between capture tiles:
+check both eyes and several frames for seams and temporal instability.
+
+## Resolution and output
+
+| Purpose | Per eye | SBS output | Stereo frame rate |
+|---|---:|---:|---:|
+| Preview | 1024 × 1024 | 2048 × 1024 | any test rate |
+| 4K test | 4096 × 4096 | 8192 × 4096 | 30 fps test |
+| Approximate useful dome resolution | 6800 × 6800 | 13600 × 6800 | 60 fps |
+| Master with sampling headroom | 7680 × 7680 | 15360 × 7680 | 60 fps |
+| Published upper input size | 8092 × 8092 | 16184 × 8092 | 60 fps |
+
+The [Wisdome specification](https://immvis.appvis.se/spaces/wisdome/)
+states approximately 6800 × 6800 unique pixels after projection overlaps,
+4096–8092 square 180° fisheye inputs, and 60 or 120 fps for stereo.
+6800 is an efficient starting point; 7680 gives extra sampling headroom but
+does not guarantee extra projected detail. If the published 6800² unique-pixel
+budget is treated as the area of a circular fisheye, its equivalent diameter
+is `sqrt(4 × 6800² / π) ≈ 7673` pixels. This is only an area estimate:
+actual warp, overlap and sampling density are nonuniform. See the
+[resolution sketch](/content/guides/blender_for_dome/Wisdome_Resolution_Budget.svg).
+Confirm current requirements
+with the venue, including whether it accepts 8192.
+
+For delivery the venue specifies 8-bit PNG/JPG **sequences per eye**, not an
+SBS movie. This tested FFmpeg example splits the legacy console path's SBS
+PNG sequence into RGB PNG sequences:
+
+```powershell
+ffmpeg -framerate 60 -start_number 0 -i "Frame_%05d_FisheyeSBS.png" `
+  -filter_complex "[0:v]split=2[l][r];[l]crop=iw/2:ih:0:0,format=rgb24[left];[r]crop=iw/2:ih:iw/2:0,format=rgb24[right]" `
+  -map "[left]" "left_%05d.png" -map "[right]" "right_%05d.png"
+```
+
+Run it in the legacy `FinalColor` folder, use the actual capture fps, and
+verify matching left/right frame counts and dimensions. For MRQ, use its
+chosen output folder and replace the input pattern with the actual MRQ
+filenames and frame-number padding. Install FFmpeg separately.
+
+## Limitations
+
+This is a tiled perspective approximation, not Blender's per-ray OSL camera.
+Eye positions and pole fade are constant within each tile. The 10° horizontal
+and 2° vertical steps can produce stitching or stereo discontinuities,
+especially for very near objects. The finer vertical steps substantially
+increase render time. A measured 4096-per-eye frame in the example took
+about 55 seconds on the development machine; other scenes and machines vary.
+Test a short capture before committing to a long render.
